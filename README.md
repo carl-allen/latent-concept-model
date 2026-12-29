@@ -3,7 +3,7 @@
 Reference implementation and frozen sparse binary concept codebook accompanying **Part I: *Towards Understanding Language Models from First Principles: Latent Concepts and Representation Geometry***.
 
 - **Interactive Blog Post (Part I):** https://carl-allen.github.io/latent_structure_part1.html
-- **Frozen `Qwen3-4B` Binary Codebook (Hugging Face):** https://huggingface.co/carl-allen/qwen3-4b-lcm-codebook
+- **Frozen `Qwen3-4B` Binary Codebook (Hugging Face):** https://huggingface.co/datasets/carl-allen/qwen3-4b-lcm-codebook
 
 ![Curated Binary Word Barcodes from Qwen3-4B](assets/blog_fig_curated_barcodes.png)
 
@@ -24,7 +24,7 @@ Using only frozen pretrained output weights $W$ and unlabeled text contexts (zer
 ```bash
 pip install -e .
 # Download frozen codebook from Hugging Face (or point --codebook-dir to local copy):
-# huggingface-cli download carl-allen/qwen3-4b-lcm-codebook --local-dir ./codebook
+# huggingface-cli download carl-allen/qwen3-4b-lcm-codebook --repo-type dataset --local-dir ./codebook
 python scripts/quickstart_inspect.py --codebook-dir ./codebook
 ```
 
