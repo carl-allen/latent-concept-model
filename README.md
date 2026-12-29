@@ -48,7 +48,7 @@ latent-concept-model/
 ```bibtex
 @misc{allen2026latentconcepts1,
   author       = {Allen, Carl},
-  title        = {Towards Understanding Language Models from First Principles: Latent Concepts and Representation Geometry (Part I)},
+  title        = {Towards Understanding Language Models from First Principles: Latent Concepts and Representation Geometry},
   year         = {2026},
   howpublished = {\url{https://carl-allen.github.io/latent_structure_part1.html}}
 }
