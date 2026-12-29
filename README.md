@@ -1,6 +1,6 @@
 # Latent Concept Model (LCM): Code & Frozen Binary Codebook
 
-Reference implementation and frozen sparse binary concept codebook accompanying **Part I: *Towards Understanding Language Models from First Principles: Latent Concepts and Representation Geometry***.
+End-to-end unsupervised codebook recovery code and frozen sparse binary concept codebook accompanying **Part I: *Towards Understanding Language Models from First Principles: Latent Concepts and Representation Geometry***.
 
 - **Interactive Blog Post (Part I):** https://carl-allen.github.io/latent_structure_part1.html
 - **Frozen `Qwen3-4B` Binary Codebook (Hugging Face):** https://huggingface.co/datasets/carl-allen/qwen3-4b-lcm-codebook
@@ -17,7 +17,7 @@ Using only frozen pretrained output weights $W$ and unlabeled text contexts (zer
 
 - stays within **6.4% of continuous perplexity** (`0.062` nats KL, **14.7×** lower KL than a matched random sparse binary hash; **99.5% top-5 agreement**);
 - transfers linearly across **11 open-weights models (370M–72B: Transformers, MoE, pure RNN, selective SSM)** at **96.5%–99.0% median AUROC**; and
-- supports **zero-training output-layer lexical suppression**, **zero-shot cross-architecture model stitching**, and **zero-shot cross-model transfer of linear safety probes** (beating 100-shot target probes across all 7 tested pairs with zero target labels and achieving a **>4× label reduction** as a warm-start).
+- supports **zero-training output-layer lexical suppression**, **zero-shot cross-architecture model stitching**, and **zero-shot cross-model transfer of linear safety probes** (beating 100-shot target probes across all 7 tested pairs at `L100` with zero target labels, and achieving a **4× label reduction** as a warm-start at `L100`, 50 vs. 200 labels).
 
 ## 30-Second Quickstart
 
@@ -35,13 +35,28 @@ This verifies the exact showcased unsupervised concept atoms from Part I (`#8080
 ```text
 latent-concept-model/
 ├── lcm/
-│   ├── codebook.py   # BinaryCodebook loader, atom lookup, binary word algebra, static P/W bridges
-│   └── recover.py    # Reference implementation of Algorithm 1 (Stage 1 alternating min + Stage 2 KL)
+│   ├── codebook.py        # BinaryCodebook loader, atom lookup, binary word algebra, static P/W bridges
+│   └── recover.py         # Complete end-to-end recovery pipeline (Stages 0–4) generating the released P & M
 ├── scripts/
-│   └── quickstart_inspect.py
+│   ├── quickstart_inspect.py  # 30-second inspection of showcased atoms & binary word algebra
+│   └── recover_codebook.py    # CLI entrypoint to run the full end-to-end recovery from W.npy & C.npy
 └── assets/
     └── blog_fig_curated_barcodes.png
 ```
+
+## Running the Full Recovery Pipeline
+
+To reproduce the released `Qwen3-4B-Base` codebook end-to-end from frozen unembedding weights `W.npy`, unlabeled final-layer context activations `C.npy`, and `whole_word_clean_indices.npy`:
+
+```bash
+python scripts/recover_codebook.py \
+  --W /path/to/W.npy \
+  --C /path/to/C.npy \
+  --indices ./codebook/whole_word_clean_indices.npy \
+  --out-dir ./recovered_out
+```
+
+End-to-end verification from raw `W.npy` and `C.npy` (~29 min on Apple M4 Pro MPS) reproduces **99.29%** of the released `16,269` atom columns bit-for-bit identically (median Jaccard `0.986` on the remaining 0.7%, held-out Hybrid KL `0.0756` vs. `0.0755`, exact Top-1 `84.86%` and Top-5 `99.22%` agreement).
 
 ## Citation
 
