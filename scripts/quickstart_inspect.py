@@ -50,15 +50,15 @@ def main() -> None:
         sample = cb.words_for_atom(aid, limit=8)
         print(f"  Atom #{aid:<5d} ({label:<18s} | {cb.atom_size(aid):4d} words): {', '.join(sample)}")
 
-    print("\n=== Binary Word Algebra Directly in P ===")
-    for desc, pos, neg, add_a, rem_a in [
-        ("Japan - Country(#2386) + Capital(#5609)", ["Japan"], [], [5609], [2386]),
-        ("dog + Plural(#9862)",                     ["dog"],   [], [9862], []),
-        ("king - Male(#13751) + Female(#9140)",     ["king"],  [], [9140], [13751]),
+    print("\n=== Binary Word Algebra Directly in P (Squared L2 Distance, All 31,588 Words, Zero Exclusions) ===")
+    for desc, pos, neg in [
+        ("dogs - dog + cat",       ["dogs", "cat"],      ["dog"]),
+        ("king - man + woman",     ["king", "woman"],    ["man"]),
+        ("Tokyo - Japan + France", ["Tokyo", "France"],  ["Japan"]),
     ]:
-        top = cb.binary_word_algebra(pos, neg, add_atoms=add_a, remove_atoms=rem_a, top_k=5)
-        top_str = ", ".join(f"{w} ({s:.2f})" for w, s in top)
-        print(f"  {desc:<40s} -> {top_str}")
+        top = cb.binary_word_algebra(pos, neg, top_k=5)
+        top_str = ", ".join(f"{w} (d²={int(round(d))})" for w, d in top)
+        print(f"  {desc:<26s} -> {top_str}")
 
 
 if __name__ == "__main__":

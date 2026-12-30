@@ -84,33 +84,24 @@ class BinaryCodebook:
         remove_atoms: Iterable[int] = (),
         top_k: int = 5,
     ) -> list[tuple[str, float]]:
-        """Rank vocabulary words by binary vector similarity to a target concept bundle."""
+        """Rank all vocabulary words by raw squared L2 distance in binary P (zero exclusions, zero clipping).
+
+        Matches Figure 12 (Blog Part I) and Colab Section 4 identically.
+        """
         target = np.zeros(self.n_concepts, dtype=np.float32)
-        exclude = set()
         for w in positive:
-            exclude.add(w)
             target[self.active_atoms(w)] += 1.0
         for w in negative:
-            exclude.add(w)
             target[self.active_atoms(w)] -= 1.0
         for aid in add_atoms:
             target[aid] += 1.0
         for aid in remove_atoms:
             target[aid] -= 1.0
-        target = np.clip(target, 0.0, 1.0)
-        t_norm = float(np.linalg.norm(target)) + 1e-8
-        row_norms = np.sqrt(np.asarray(self.P.sum(axis=1)).ravel().astype(np.float32)) + 1e-8
-        sims = (self.P @ target) / (row_norms * t_norm)
-        order = np.argsort(-sims)
-        out: list[tuple[str, float]] = []
-        for idx in order:
-            w = self.words[int(idx)]
-            if w in exclude:
-                continue
-            out.append((w, float(sims[int(idx)])))
-            if len(out) >= top_k:
-                break
-        return out
+        row_nnz = np.asarray(self.P.sum(axis=1)).ravel().astype(np.float32)
+        dots = np.asarray(self.P @ target).ravel().astype(np.float32)
+        dists = row_nnz - 2.0 * dots + float(target @ target)
+        order = np.argsort(dists)[:top_k]
+        return [(self.words[int(idx)], float(dists[int(idx)])) for idx in order]
 
 
 def fit_static_w_bridge(WA: np.ndarray, WB: np.ndarray, lam_frac: float = 0.02) -> np.ndarray:
