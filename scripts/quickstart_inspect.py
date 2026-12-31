@@ -50,13 +50,13 @@ def main() -> None:
         sample = cb.words_for_atom(aid, limit=8)
         print(f"  Atom #{aid:<5d} ({label:<18s} | {cb.atom_size(aid):4d} words): {', '.join(sample)}")
 
-    print("\n=== Binary Word Algebra Directly in P (Squared L2 Distance, All 31,588 Words, Zero Exclusions) ===")
+    print("\n=== Binary Word Algebra Directly in P (Squared L2 Distance, Excluding Query Words — Standard Mikolov Protocol) ===")
     for desc, pos, neg in [
         ("dogs - dog + cat",       ["dogs", "cat"],      ["dog"]),
         ("king - man + woman",     ["king", "woman"],    ["man"]),
         ("Tokyo - Japan + France", ["Tokyo", "France"],  ["Japan"]),
     ]:
-        top = cb.binary_word_algebra(pos, neg, top_k=5)
+        top = cb.binary_word_algebra(pos, neg, top_k=5, exclude_inputs=True)
         top_str = ", ".join(f"{w} (d²={int(round(d))})" for w, d in top)
         print(f"  {desc:<26s} -> {top_str}")
 

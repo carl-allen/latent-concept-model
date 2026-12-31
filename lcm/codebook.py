@@ -83,16 +83,24 @@ class BinaryCodebook:
         add_atoms: Iterable[int] = (),
         remove_atoms: Iterable[int] = (),
         top_k: int = 5,
+        exclude_inputs: bool = True,
     ) -> list[tuple[str, float]]:
-        """Rank all vocabulary words by raw squared L2 distance in binary P (zero exclusions, zero clipping).
+        """Rank vocabulary words by raw squared L2 distance in binary P (zero clipping).
 
-        Matches Figure 12 (Blog Part I) and Colab Section 4 identically.
+        By default excludes the query words (standard Mikolov et al. 2013 analogy protocol);
+        set exclude_inputs=False to rank across all 31,588 words unmasked (as in Figure 12).
+        Matches Colab Section 4 identically.
         """
         target = np.zeros(self.n_concepts, dtype=np.float32)
+        exclude_rows: set[int] = set()
         for w in positive:
-            target[self.active_atoms(w)] += 1.0
+            row = self.word_to_row[w]
+            exclude_rows.add(row)
+            target[self.P[row].indices] += 1.0
         for w in negative:
-            target[self.active_atoms(w)] -= 1.0
+            row = self.word_to_row[w]
+            exclude_rows.add(row)
+            target[self.P[row].indices] -= 1.0
         for aid in add_atoms:
             target[aid] += 1.0
         for aid in remove_atoms:
@@ -100,6 +108,9 @@ class BinaryCodebook:
         row_nnz = np.asarray(self.P.sum(axis=1)).ravel().astype(np.float32)
         dots = np.asarray(self.P @ target).ravel().astype(np.float32)
         dists = row_nnz - 2.0 * dots + float(target @ target)
+        if exclude_inputs:
+            for row in exclude_rows:
+                dists[row] = 1e9
         order = np.argsort(dists)[:top_k]
         return [(self.words[int(idx)], float(dists[int(idx)])) for idx in order]
 
